@@ -206,6 +206,9 @@ function animate() {
   requestAnimationFrame(animate);
 
   const delta = Math.min(clock.getDelta(), 0.05);
+  if (playerMixer) {
+  playerMixer.update(delta);
+  }
 
   if (started) {
     player.position.x += moveX * 7 * delta;
