@@ -142,7 +142,6 @@ function createPlayer() {
     }
   );
 }
-}
 
 function createControls() {
   const joystick = document.getElementById("joystick");
