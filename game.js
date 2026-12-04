@@ -104,59 +104,44 @@ function createWorld() {
 }
 
 
+let playerMixer = null;
+
 function createPlayer() {
   player = new THREE.Group();
-
-  const skin = new THREE.MeshStandardMaterial({ color: 0x713f25 });
-  const shirt = new THREE.MeshStandardMaterial({ color: 0x111111 });
-  const jeans = new THREE.MeshStandardMaterial({ color: 0x244c91 });
-  const shoes = new THREE.MeshStandardMaterial({ color: 0xffffff });
-  const black = new THREE.MeshStandardMaterial({ color: 0x080808 });
-
-  function part(geometry, material, x, y, z) {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    player.add(mesh);
-    return mesh;
-  }
-
-  // Tête
-  part(new THREE.SphereGeometry(0.38, 24, 24), skin, 0, 2.2, 0);
-
-  // Cheveux
-  part(new THREE.SphereGeometry(0.39, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), black, 0, 2.34, 0);
-
-  // Yeux
-  part(new THREE.SphereGeometry(0.045, 12, 12), black, -0.14, 2.23, -0.34);
-  part(new THREE.SphereGeometry(0.045, 12, 12), black, 0.14, 2.23, -0.34);
-
-  // Corps : t-shirt noir
-  part(new THREE.BoxGeometry(0.85, 1, 0.48), shirt, 0, 1.35, 0);
-
-  // Logo HASTA
-  const logo = part(
-    new THREE.BoxGeometry(0.32, 0.12, 0.015),
-    new THREE.MeshStandardMaterial({ color: 0x00e676 }),
-    0, 1.5, -0.25
-  );
-
-  // Bras
-  part(new THREE.CylinderGeometry(0.13, 0.14, 0.8, 12), shirt, -0.55, 1.4, 0);
-  part(new THREE.CylinderGeometry(0.13, 0.14, 0.8, 12), shirt, 0.55, 1.4, 0);
-
-  // Mains
-  part(new THREE.SphereGeometry(0.13, 12, 12), skin, -0.55, 0.95, 0);
-  part(new THREE.SphereGeometry(0.13, 12, 12), skin, 0.55, 0.95, 0);
-
-  // Jambes : jean bleu
-  part(new THREE.BoxGeometry(0.32, 0.85, 0.38), jeans, -0.22, 0.42, 0);
-  part(new THREE.BoxGeometry(0.32, 0.85, 0.38), jeans, 0.22, 0.42, 0);
-
-  // Baskets
-  part(new THREE.BoxGeometry(0.38, 0.18, 0.58), shoes, -0.22, 0.08, -0.08);
-  part(new THREE.BoxGeometry(0.38, 0.18, 0.58), shoes, 0.22, 0.08, -0.08);
-
   scene.add(player);
+
+  const loader = new THREE.GLTFLoader();
+
+  loader.load(
+    "hasta.glb",
+    function (gltf) {
+      const model = gltf.scene;
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+
+      if (size.y > 0) {
+        model.scale.setScalar(1.8 / size.y);
+      }
+
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= box.min.y;
+
+      player.add(model);
+
+      if (gltf.animations.length > 0) {
+        playerMixer = new THREE.AnimationMixer(model);
+        playerMixer.clipAction(gltf.animations[0]).play();
+      }
+    },
+    undefined,
+    function (error) {
+      console.error("Erreur GLB :", error);
+    }
+  );
+}
 }
 
 function createControls() {
