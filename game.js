@@ -159,8 +159,6 @@ function createPlayer() {
   scene.add(player);
 }
 
-}
-
 function createControls() {
   const joystick = document.getElementById("joystick");
   const stick = document.getElementById("stick");
