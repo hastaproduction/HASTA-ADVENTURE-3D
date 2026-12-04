@@ -1,144 +1,244 @@
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+let scene, camera, renderer;
+let player;
+let started = false;
+let velocityY = 0;
+let jumping = false;
+let moveX = 0;
+let moveZ = 0;
 
-body {
-  font-family: Arial, sans-serif;
-  background: #101820;
-  color: white;
-  overflow: hidden;
-}
+const clock = new THREE.Clock();
 
-#game {
-  width: 100%;
-  height: 100vh;
-  position: relative;
-  display: none;
-}
-
-#loading {
-  position: fixed;
-  inset: 0;
-  background: #101820;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  z-index: 10;
-}
-
-#loading h1 {
-  color: #00e676;
-  font-size: 27px;
-  margin-bottom: 15px;
-}
-
-#loading p {
-  color: #ccc;
-}
-
-header {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  right: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 2;
-}
-
-header h2 {
-  font-size: 16px;
-  color: #00e676;
-}
-
-#status {
-  background: #17242c;
-  padding: 8px 12px;
-  border-radius: 20px;
-}
-
-#mission {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 85%;
-  max-width: 350px;
-  padding: 25px;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.85);
-  border: 1px solid #00e676;
-  border-radius: 15px;
-  z-index: 3;
-}
-
-#mission h3 {
-  color: #00e676;
-  margin-bottom: 12px;
-}
-
-#mission p {
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
-
-button {
-  border: none;
-  border-radius: 10px;
-  padding: 14px 22px;
-  background: #00c853;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#controls {
-  position: absolute;
-  bottom: 25px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 2;
-}
-
-#joystick {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.18);
-  border: 2px solid rgba(255,255,255,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  touch-action: none;
-}
-
-#stick {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  background: #00e676;
-}
-
-#jumpButton {
-  width: 85px;
-  height: 85px;
-  border-radius: 50%;
-  background: #ff5722;
-}
-
-canvas {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+function init() {
+  if (!window.THREE) {
+    document.getElementById("loading").innerHTML =
+      "<h1>Erreur de chargement</h1><p>Impossible de charger le moteur 3D. Vérifie ta connexion Internet.</p>";
+    return;
   }
-  
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, 30, 120);
+
+  camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+  );
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.body.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x526b45, 2));
+
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(20, 40, 20);
+  scene.add(sun);
+
+  createWorld();
+  createPlayer();
+  createControls();
+
+  camera.position.set(0, 5, 9);
+  camera.lookAt(player.position);
+
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  animate();
+}
+
+function createWorld() {
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(300, 300),
+    new THREE.MeshStandardMaterial({ color: 0x4b8b3b })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(12, 300),
+    new THREE.MeshStandardMaterial({ color: 0x555555 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.y = 0.02;
+  scene.add(road);
+
+  for (let i = 0; i < 50; i++) {
+    const x = (Math.random() - 0.5) * 100;
+    const z = (Math.random() - 0.5) * 200;
+
+    if (Math.abs(x) < 9) continue;
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.4, 2, 8),
+      new THREE.MeshStandardMaterial({ color: 0x704020 })
+    );
+    trunk.position.set(x, 1, z);
+    scene.add(trunk);
+
+    const leaves = new THREE.Mesh(
+      new THREE.SphereGeometry(1.7, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x176b32 })
+    );
+    leaves.position.set(x, 3, z);
+    scene.add(leaves);
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const building = new THREE.Mesh(
+      new THREE.BoxGeometry(5, 6, 5),
+      new THREE.MeshStandardMaterial({ color: 0xc69b68 })
+    );
+
+    building.position.set(
+      i % 2 === 0 ? -18 : 18,
+      3,
+      -20 - i * 12
+    );
+    scene.add(building);
+  }
+}
+
+function createPlayer() {
+  player = new THREE.Group();
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.8, 1.2, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x00aa66 })
+  );
+  body.position.y = 1.3;
+  player.add(body);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.38, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x8d5524 })
+  );
+  head.position.y = 2.15;
+  player.add(head);
+
+  const legs = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.7, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0x222222 })
+  );
+  legs.position.y = 0.35;
+  player.add(legs);
+
+  scene.add(player);
+}
+
+function createControls() {
+  const joystick = document.getElementById("joystick");
+  const stick = document.getElementById("stick");
+
+  let active = false;
+
+  joystick.addEventListener("pointerdown", e => {
+    active = true;
+    joystick.setPointerCapture(e.pointerId);
+    updateJoystick(e);
+  });
+
+  joystick.addEventListener("pointermove", e => {
+    if (active) updateJoystick(e);
+  });
+
+  function updateJoystick(e) {
+    const rect = joystick.getBoundingClientRect();
+    let dx = e.clientX - (rect.left + rect.width / 2);
+    let dy = e.clientY - (rect.top + rect.height / 2);
+
+    const distance = Math.min(35, Math.hypot(dx, dy));
+    const angle = Math.atan2(dy, dx);
+
+    dx = Math.cos(angle) * distance;
+    dy = Math.sin(angle) * distance;
+
+    stick.style.transform = `translate(${dx}px, ${dy}px)`;
+    moveX = dx / 35;
+    moveZ = dy / 35;
+  }
+
+  function stopJoystick() {
+    active = false;
+    moveX = 0;
+    moveZ = 0;
+    stick.style.transform = "translate(0,0)";
+  }
+
+  joystick.addEventListener("pointerup", stopJoystick);
+  joystick.addEventListener("pointercancel", stopJoystick);
+
+  document.getElementById("jumpButton").addEventListener("click", jump);
+
+  document.getElementById("startButton").addEventListener("click", () => {
+    started = true;
+    document.getElementById("mission").style.display = "none";
+    document.getElementById("status").textContent = "Mission active";
+  });
+}
+
+function jump() {
+  if (!jumping && started) {
+    velocityY = 8;
+    jumping = true;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.05);
+
+  if (started) {
+    player.position.x += moveX * 7 * delta;
+    player.position.z += moveZ * 7 * delta;
+
+    player.position.x = THREE.MathUtils.clamp(player.position.x, -140, 140);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, -140, 140);
+
+    if (moveX !== 0 || moveZ !== 0) {
+      player.rotation.y = Math.atan2(moveX, moveZ);
+    }
+
+    if (jumping) {
+      player.position.y += velocityY * delta;
+      velocityY -= 20 * delta;
+
+      if (player.position.y <= 0) {
+        player.position.y = 0;
+        velocityY = 0;
+        jumping = false;
+      }
+    }
+  }
+
+  const target = new THREE.Vector3(
+    player.position.x,
+    player.position.y + 5,
+    player.position.z + 9
+  );
+
+  camera.position.lerp(target, 0.08);
+  camera.lookAt(
+    player.position.x,
+    player.position.y + 1,
+    player.position.z
+  );
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener("resize", () => {
+  if (!camera || !renderer) return;
+
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+init();
+          
