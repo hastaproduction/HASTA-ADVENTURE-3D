@@ -119,6 +119,7 @@ function createPlayer() {
     function (gltf) {
       const model = gltf.scene;
       console.log("Modèle 3D chargé :", model);
+      console.log("Animations disponibles :", gltf.animations.map(a => a.name));
 
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
