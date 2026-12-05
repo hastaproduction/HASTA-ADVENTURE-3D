@@ -111,11 +111,13 @@ function createPlayer() {
   scene.add(player);
 
   const loader = new THREE.GLTFLoader();
+  console.log("GLTFLoader disponible :", !!THREE.GLTFLoader);
 
   loader.load(
     "hasta.glb",
     function (gltf) {
       const model = gltf.scene;
+      console.log("Modèle 3D chargé :", model);
 
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
