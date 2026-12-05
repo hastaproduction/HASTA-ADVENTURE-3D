@@ -120,6 +120,10 @@ function createPlayer() {
       const model = gltf.scene;
       console.log("Modèle 3D chargé :", model);
       console.log("Animations disponibles :", gltf.animations.map(a => a.name));
+      document.getElementById("status").textContent =
+  gltf.animations.length > 0
+    ? "Animations : " + gltf.animations.map(a => a.name).join(", ")
+    : "Aucune animation disponible";
 
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
