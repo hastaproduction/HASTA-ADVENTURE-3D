@@ -156,3 +156,21 @@ canvas {
   inset: 0;
   z-index: 0;
 }
+#controls {
+  display: flex !important;
+  position: fixed !important;
+  bottom: 25px;
+  left: 20px;
+  right: 20px;
+  z-index: 1000 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#joystick,
+#jumpButton {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 1001 !important;
+}
