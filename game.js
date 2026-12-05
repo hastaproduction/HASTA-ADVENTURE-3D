@@ -128,11 +128,7 @@ model.traverse(object => {
 
 document.getElementById("status").textContent =
   "Squelette 3D : " + boneCount + " os";
-      let boneCount = 0;
-
-model.traverse(object => {
-  if (object.isBone) boneCount++;
-});
+      
 
 document.getElementById("status").textContent =
   "Squelette 3D : " + boneCount + " os";
