@@ -17,6 +17,7 @@ body {
   height: 100vh;
   position: relative;
   display: none;
+  z-index: 1;
 }
 
 #loading {
