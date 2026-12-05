@@ -255,11 +255,11 @@ player.position.z += moveZ * speed * delta;
   }
 
   const target = new THREE.Vector3(
-    player.position.x,
-    player.position.y + 5,
-    player.position.z + 9
-  );
-
+  player.position.x,
+  player.position.y + 4,
+  player.position.z + 7
+);
+  
   camera.position.lerp(target, 0.15);
   camera.lookAt(
     player.position.x,
