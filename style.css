@@ -76,7 +76,7 @@ header h2 {
   background: rgba(0, 0, 0, 0.85);
   border: 1px solid #00e676;
   border-radius: 15px;
-  z-index: 3;
+  z-index: 15;
 }
 
 #mission h3 {
