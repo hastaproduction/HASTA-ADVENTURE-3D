@@ -191,6 +191,23 @@ moveZ = dy / Math.max(35, length);
   joystick.addEventListener("pointercancel", stopJoystick);
 
   document.getElementById("jumpButton").addEventListener("click", jump);
+  const runButton = document.getElementById("runButton");
+
+runButton.addEventListener("pointerdown", () => {
+  running = true;
+});
+
+runButton.addEventListener("pointerup", () => {
+  running = false;
+});
+
+runButton.addEventListener("pointercancel", () => {
+  running = false;
+});
+
+runButton.addEventListener("pointerleave", () => {
+  running = false;
+});
 
   document.getElementById("startButton").addEventListener("click", () => {
     started = true;
