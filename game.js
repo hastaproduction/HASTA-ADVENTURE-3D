@@ -118,6 +118,14 @@ function createPlayer() {
     "hasta.glb",
     function (gltf) {
       const model = gltf.scene;
+      let boneCount = 0;
+
+model.traverse(object => {
+  if (object.isBone) boneCount++;
+});
+
+document.getElementById("status").textContent =
+  "Squelette 3D : " + boneCount + " os";
       console.log("Modèle 3D chargé :", model);
       console.log("Animations disponibles :", gltf.animations.map(a => a.name));
       document.getElementById("status").textContent =
