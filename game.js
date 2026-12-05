@@ -213,9 +213,9 @@ function animate() {
   }
 
   if (started) {
-    player.position.x += moveX * 7 * delta;
-    player.position.z += moveZ * 7 * delta;
-
+    const speed = 10;
+player.position.x += moveX * speed * delta;
+player.position.z += moveZ * speed * delta;
     player.position.x = THREE.MathUtils.clamp(player.position.x, -140, 140);
     player.position.z = THREE.MathUtils.clamp(player.position.z, -140, 140);
 
