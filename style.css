@@ -159,18 +159,29 @@ canvas {
 #controls {
   display: flex !important;
   position: fixed !important;
-  bottom: 25px;
-  left: 20px;
-  right: 20px;
+  bottom: 35px !important;
+  left: 15px !important;
+  right: 15px !important;
+  width: auto !important;
   z-index: 1000 !important;
   visibility: visible !important;
   opacity: 1 !important;
 }
 
-#joystick,
+#joystick {
+  width: 100px !important;
+  height: 100px !important;
+  flex-shrink: 0;
+}
+
 #jumpButton {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  z-index: 1001 !important;
+  width: 75px !important;
+  height: 75px !important;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+#runButton {
+  right: 20px !important;
+  bottom: 155px !important;
 }
