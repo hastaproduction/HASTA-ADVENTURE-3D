@@ -97,6 +97,20 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
+#runButton {
+  position: absolute;
+  right: 25px;
+  bottom: 120px;
+  padding: 16px 22px;
+  border: none;
+  border-radius: 50%;
+  background: #e53935;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  z-index: 20;
+  touch-action: none;
+}
 
 #controls {
   position: absolute;
