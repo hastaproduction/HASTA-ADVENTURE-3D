@@ -119,6 +119,7 @@ function createPlayer() {
     "hasta.glb",
     function (gltf) {
       const model = gltf.scene;
+      alert("MODELE 3D CHARGE");
       let boneCount = 0;
 
 model.traverse(object => {
