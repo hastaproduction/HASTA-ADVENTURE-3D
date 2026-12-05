@@ -139,9 +139,10 @@ function createPlayer() {
       }
     },
     undefined,
-    function (error) {
-      console.error("Erreur GLB :", error);
-    }
+   function (error) {
+  console.error("Erreur GLB :", error);
+  document.getElementById("status").textContent = "Erreur : modèle 3D non chargé";
+   } 
   );
 }
 
