@@ -6,6 +6,7 @@ let velocityY = 0;
 let jumping = false;
 let moveX = 0;
 let moveZ = 0;
+let running = false;
 
 const clock = new THREE.Clock();
 
@@ -214,7 +215,7 @@ function animate() {
   }
 
   if (started) {
-    const speed = 10;
+    const speed = running ? 16 : 10;
 player.position.x += moveX * speed * delta;
 player.position.z += moveZ * speed * delta;
     player.position.x = THREE.MathUtils.clamp(player.position.x, -140, 140);
