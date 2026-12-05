@@ -174,8 +174,9 @@ function createControls() {
     dy = Math.sin(angle) * distance;
 
     stick.style.transform = `translate(${dx}px, ${dy}px)`;
-    moveX = dx / 35;
-    moveZ = dy / 35;
+    const length = Math.hypot(dx, dy) || 1;
+moveX = dx / Math.max(35, length);
+moveZ = dy / Math.max(35, length);
   }
 
   function stopJoystick() {
