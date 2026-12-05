@@ -260,7 +260,7 @@ player.position.z += moveZ * speed * delta;
     player.position.z + 9
   );
 
-  camera.position.lerp(target, 0.08);
+  camera.position.lerp(target, 0.15);
   camera.lookAt(
     player.position.x,
     player.position.y + 1,
