@@ -11,7 +11,6 @@ let running = false;
 const clock = new THREE.Clock();
 
 function init() {
-  alert("GAME.JS FONCTIONNE");
   if (!window.THREE) {
     document.getElementById("loading").innerHTML =
       "<h1>Erreur de chargement</h1><p>Impossible de charger le moteur 3D. Vérifie ta connexion Internet.</p>";
