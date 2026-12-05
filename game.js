@@ -112,6 +112,7 @@ function createPlayer() {
   scene.add(player);
 
   const loader = new THREE.GLTFLoader();
+  document.getElementById("status").textContent = "Chargement du modèle...";
   console.log("GLTFLoader disponible :", !!THREE.GLTFLoader);
 
   loader.load(
